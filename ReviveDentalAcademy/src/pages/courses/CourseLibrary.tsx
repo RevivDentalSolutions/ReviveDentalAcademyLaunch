@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Search, Filter, BookOpen, Shield, Loader2 } from 'lucide-react';
 import CourseCard from '../../components/courses/CourseCard';
-import { getCourses, hasActiveSubscription, type Course } from '../../lib/supabase';
+import { getCourses, hasActiveSubscription, getPurchasedCourseIds, type Course } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 
 const CourseLibrary = () => {
@@ -9,28 +9,37 @@ const CourseLibrary = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const { profile } = useAuthStore();
+  const { profile, user } = useAuthStore();
 
   const [hasOfficeProSubscription, setHasOfficeProSubscription] = useState(false);
+  const [purchasedCourseIds, setPurchasedCourseIds] = useState<string[]>([]);
   const hasOfficeProAccess = profile?.role === 'admin' || hasOfficeProSubscription;
 
   const categories = ['All', 'Insurance', 'Billing', 'Management', 'Communication'];
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
     const fetchCourses = async () => {
       try {
-        const data = await getCourses();
-        const activeSubscription = profile ? await hasActiveSubscription() : false;
+        const [data, activeSubscription, purchasedIds] = await Promise.all([
+          getCourses(),
+          user ? hasActiveSubscription() : false,
+          user ? getPurchasedCourseIds(user.id) : [],
+        ]);
+        if (cancelled) return;
         setCourses(data);
         setHasOfficeProSubscription(activeSubscription);
-        setLoading(false);
+        setPurchasedCourseIds(purchasedIds);
       } catch (error) {
         console.error('Error fetching courses:', error);
-        setLoading(false);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
-    fetchCourses();
-  }, [profile]);
+    void fetchCourses();
+    return () => { cancelled = true; };
+  }, [user]);
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -97,12 +106,9 @@ const CourseLibrary = () => {
                 title={course.title}
                 description={course.description || ''}
                 image={course.image_url || 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=2070&auto=format&fit=crop'}
-                duration={course.duration || '2h'}
-                lessons={10} // Fallback since count not in Course interface
-                rating={4.8}
-                price={course.price}
+                duration={course.duration}
                 category={course.level}
-                isLocked={!hasOfficeProAccess}
+                isLocked={!hasOfficeProAccess && !purchasedCourseIds.includes(course.id)}
               />
             ))}
           </div>

@@ -68,13 +68,10 @@ const TemplateLibrary = () => {
             {!hasOfficeProAccess && (
               <div className="bg-gradient-to-br from-secondary/20 to-primary border border-secondary/20 rounded-2xl p-6">
                 <Lock className="h-6 w-6 text-secondary mb-4" />
-                <h4 className="text-white font-bold mb-2">Unlock Pro Templates</h4>
-                <p className="text-gray-400 text-xs leading-relaxed mb-4">
-                  Get full access to our complete library of SOPs, scripts, and appeal letters.
+                <h4 className="text-white font-bold mb-2">Pro templates</h4>
+                <p className="text-gray-300 text-sm">
+                  Available to current Office Pro members. New memberships are paused.
                 </p>
-                <button className="w-full bg-secondary text-primary py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-transform hover:scale-[1.02]">
-                  Upgrade to Office Pro
-                </button>
               </div>
             )}
           </div>

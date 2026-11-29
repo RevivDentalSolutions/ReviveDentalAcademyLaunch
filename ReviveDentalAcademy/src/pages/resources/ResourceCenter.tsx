@@ -223,9 +223,8 @@ const ResourceCenter = () => {
             {/* Pro Sidebar Link */}
             {!isPro && (
               <div className="p-8 rounded-3xl bg-white/[0.02] border border-white/5 text-center">
-                <h4 className="text-white font-bold mb-4">Unlock Premium Content</h4>
-                <p className="text-gray-500 text-xs mb-6">Gain access to our full library of 500+ articles, templates, and consulting SOPs.</p>
-                <button className="text-secondary text-sm font-bold hover:underline">View Pro Benefits</button>
+                <h4 className="text-white font-bold mb-2">Office Pro resources</h4>
+                <p className="text-gray-400 text-sm">New Office Pro memberships are paused.</p>
               </div>
             )}
           </div>

@@ -251,6 +251,14 @@ export async function completeLesson(lessonId: string): Promise<void> {
   if (error) throw error
 }
 
+export async function submitLessonQuiz(lessonId: string, answers: number[], quizRevision: string): Promise<{score: number; passed: boolean; correctCount: number; questionCount: number}> {
+  const { data, error } = await supabase.rpc('submit_lesson_quiz', {
+    p_lesson_id: lessonId, p_answers: answers, p_quiz_revision: quizRevision,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function getUserProgress(): Promise<string[]> {
   const user = await getCurrentUser()
   if (!user) return []
@@ -281,6 +289,17 @@ export async function hasActiveSubscription(): Promise<boolean> {
 
   if (error) return false
   return (data?.length || 0) > 0
+}
+
+export async function getPurchasedCourseIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('purchases')
+    .select('course_id')
+    .eq('user_id', userId)
+    .eq('status', 'completed')
+
+  if (error) return []
+  return data.map(purchase => purchase.course_id)
 }
 
 export async function hasPurchasedCourse(courseId: string): Promise<boolean> {
