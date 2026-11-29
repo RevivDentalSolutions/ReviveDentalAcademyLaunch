@@ -80,7 +80,7 @@ const Navbar = () => {
                 to="/login"
                 className="btn-glow bg-secondary text-primary px-7 py-2.5 rounded-full text-sm font-semibold tracking-wide"
               >
-                Unlock Office Pro
+                Sign in
               </Link>
             )}
           </div>

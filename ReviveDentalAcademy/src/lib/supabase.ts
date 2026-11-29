@@ -291,6 +291,17 @@ export async function hasActiveSubscription(): Promise<boolean> {
   return (data?.length || 0) > 0
 }
 
+export async function getPurchasedCourseIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('purchases')
+    .select('course_id')
+    .eq('user_id', userId)
+    .eq('status', 'completed')
+
+  if (error) return []
+  return data.map(purchase => purchase.course_id)
+}
+
 export async function hasPurchasedCourse(courseId: string): Promise<boolean> {
   const user = await getCurrentUser()
   if (!user) return false
